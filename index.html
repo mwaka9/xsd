@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حجز الملعب المعشب لفريق الظاهر الرياضي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(to bottom, #f0f9f4, #d0f0d9);
+    margin:0;
+    color:#222;
+    overflow-x: hidden;
+}
+header {
+    background: linear-gradient(135deg, #1b5e20, #66bb6a);
+    padding: 20px;
+    text-align: center;
+    color: #fff;
+    font-size: 26px;
+    font-weight: bold;
+    border-bottom-left-radius: 50px;
+    border-bottom-right-radius: 50px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    position: relative;
+}
+.container {
+    padding: 15px;
+    max-width: 650px;
+    margin: 20px auto;
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+.container:hover {
+    transform: scale(1.01);
+}
+.form-group {
+    margin-bottom: 15px;
+}
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+input:focus, select:focus {
+    border-color: #2e7d32;
+    box-shadow: 0 0 5px rgba(46,125,50,0.5);
+    outline: none;
+}
+button {
+    background: #2e7d32;
+    color: #fff;
+    cursor: pointer;
+    border: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+button:hover {
+    background: #1b5e20;
+    transform: scale(1.05);
+}
+table {
+    width:100%;
+    border-collapse: collapse;
+    text-align:center;
+    font-size:14px;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+th, td {
+    padding: 12px;
+    border:1px solid #ccc;
+    transition: all 0.3s ease;
+}
+th {
+    background:#2e7d32;
+    color:#fff;
+    font-size:16px;
+}
+tbody tr:hover td {
+    background: #e0f7ef;
+}
+.success {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #d0f0d9;
+    color: #1b5e20;
+    font-weight: bold;
+    display: none;
+    animation: fadeIn 0.5s;
+}
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(-5px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+<body>
+<header>
+<span>حجز الملعب المعشب لفريق الظاهر الرياضي</span>
+</header>
+<div class="container">
+<h2>احجز موعدك الآن</h2>
+<div class="form-group"><label>اسم الشخص الحاجز:</label><input type="text" id="name" placeholder="اكتب اسمك" /></div>
+<div class="form-group"><label>اختر اليوم:</label><input type="date" id="day" /></div>
+<div class="form-group"><label>اختر الوقت:</label><select id="time"><option value="">اختر الوقت</option><option value="4:00 - 5:00 مساءً" data-time="4:00 - 5:00 مساءً">4:00 - 5:00 مساءً</option><option value="5:00 - 6:00 مساءً" data-time="5:00 - 6:00 مساءً">5:00 - 6:00 مساءً</option><option value="6:00 - 7:00 مساءً" data-time="6:00 - 7:00 مساءً">6:00 - 7:00 مساءً</option><option value="7:00 - 8:00 مساءً" data-time="7:00 - 8:00 مساءً">7:00 - 8:00 مساءً</option><option value="8:00 - 9:00 مساءً" data-time="8:00 - 9:00 مساءً">8:00 - 9:00 مساءً</option></select></div>
+<button id="reserveBtn">تأكيد الحجز</button>
+<div id="success" class="success"></div>
+</div>
+<div class="container">
+<h2>جدول الحجوزات (التقويم)</h2>
+<table id="calendar"><thead><tr><th>اليوم</th><th>الوقت</th><th>الاسم</th></tr></thead>
+<tbody id="calendarBody"></tbody></table>
+</div>
+<script>
+var bookings = [];
+function updateCalendar(){
+  var body=document.getElementById("calendarBody");
+  body.innerHTML="";
+  bookings.forEach(b=>{
+    var rowColor="background:#d0f0d9;";
+    body.innerHTML+=`<tr style='${rowColor}'><td>${b.day}</td><td>${b.time}</td><td>${b.name}</td></tr>`;
+  });
+}
+function highlightTimes(){
+  var select=document.getElementById("time"), options=select.options, dayValue=document.getElementById("day").value;
+  for(let i=0;i<options.length;i++){
+    let opt=options[i];
+    let t=opt.getAttribute("data-time");
+    if(t){
+      opt.style.background=bookings.some(b=>b.time===t&&(dayValue===""||b.day===dayValue))?"#ffb3b3":"#e0f7ef";
+    }
+  }
+}
+function reserve(){
+  var day=document.getElementById("day").value, time=document.getElementById("time").value, msg=document.getElementById("success"), name=document.getElementById("name").value.trim();
+  if(day===""||time===""||name===""){
+    alert("الرجاء إدخال اليوم والوقت واسم الحاجز.");
+    return;
+  }
+  if(bookings.some(b=>b.day===day&&b.time===time)){
+    alert("⚠ هذا الوقت محجوز مسبقًا لهذا اليوم — الرجاء اختيار وقت آخر.");
+    return;
+  }
+  bookings.push({day,time,name});
+  msg.innerHTML=`✔ تم حجز الملعب باسم <b>${name}</b> بتاريخ <b>${day}</b> في وقت <b>${time}</b> بنجاح!`;
+  msg.style.display="block";
+  updateCalendar();
+  highlightTimes();
+  document.getElementById("name").value="";
+  document.getElementById("time").value="";
+}
+document.getElementById('reserveBtn').addEventListener('click',reserve);
+document.getElementById('day').addEventListener('change',highlightTimes);
+</script>
+</body>
+</html>
